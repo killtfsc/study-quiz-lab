@@ -3,9 +3,9 @@
 An AI-assisted study companion. Students paste their own lecture notes (or name a topic), and
 **Google Gemini** generates a structured multiple-choice quiz. The app grades the quiz on the server,
 stores every answer, tracks accuracy **concept by concept**, and then uses Gemini again to write
-**targeted review quizzes** and **personalised study notes** for the concepts the student keeps missing.
+**targeted review quizzes** and **personalized study notes** for the concepts the student keeps missing.
 
-- **Live app:** `https://<your-app>.onrender.com` *(replace after deploying)*
+- **Live app:** `https://studyquizlab.onrender.com`
 - **Test account:** username `test`, password `test`
 
 ---

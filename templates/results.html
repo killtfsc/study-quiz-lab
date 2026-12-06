@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Results &middot; {{ quiz.title }}{% endblock %}
+{% block content %}
+<p class="kicker">Results</p>
+<h1>{{ quiz.title }}</h1>
+<p class="meta">Attempt submitted {{ attempt.created_at }}</p>
+
+<div class="score-block">
+  <div class="score-big">{{ attempt.score }}<small> / {{ attempt.total }}</small></div>
+  <div>
+    <div style="font-family: var(--display); font-size: 26px;">{{ pct }}%</div>
+    <div class="meta">
+      {% if pct >= 85 %}Excellent command of the material.
+      {% elif pct >= 60 %}Solid, with some gaps to review.
+      {% else %}Several concepts need further study.{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <a class="btn secondary" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Retake quiz</a>
+  <a class="btn secondary" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+</div>
+
+<h2>1. By concept</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Concept</th><th class="num">Correct</th></tr></thead>
+  <tbody>
+  {% for name, c in concepts.items() %}
+    <tr><td>{{ name }}</td><td class="num">{{ c[0] }} / {{ c[1] }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2 id="notes">2. Personalised study notes</h2>
+{% if notes %}
+<div class="notes-section">
+  {% if notes.overview %}<p><em>{{ notes.overview }}</em></p>{% endif %}
+  {% for n in notes.notes %}
+    <h3>{{ loop.index }}. {{ n.concept }}</h3>
+    <p>{{ n.explanation }}</p>
+    {% if n.memory_tip %}<p class="tip"><strong>Mnemonic:</strong> {{ n.memory_tip }}</p>{% endif %}
+  {% endfor %}
+</div>
+{% elif missed %}
+<p>You missed {{ missed }} question{{ 's' if missed != 1 }}. Generate notes that diagnose the specific misconceptions behind your wrong answers.</p>
+<form method="post" action="{{ url_for('attempt_notes', attempt_id=attempt.id) }}" data-loading="Writing your study notes">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn" type="submit">Generate study notes</button>
+</form>
+{% else %}
+<p class="empty">A perfect score. There is nothing to review for this attempt.</p>
+{% endif %}
+
+<h2>3. Answer key</h2>
+{% for r in rows %}
+<div class="question">
+  <div class="qhead">
+    <span class="qnum">{{ loop.index }}.</span>
+    <p class="qtext">{{ r.prompt }}</p>
+    <span class="verdict">{{ 'Correct' if r.is_correct else ('Unanswered' if r.selected_index is none else 'Incorrect') }}</span>
+  </div>
+  <div class="concept"><span class="tag">{{ r.concept }}</span></div>
+  <ul class="result-choices">
+    {% for choice in r.choices %}
+    {% set i = loop.index0 %}
+    <li class="{{ 'correct' if i == r.correct_index else ('wrong' if i == r.selected_index else '') }}">
+      <strong>{{ LETTERS[i] }}.</strong> <span>{{ choice }}</span>
+      {% if i == r.correct_index %}<span class="mark">&#10003; Answer{{ ' · yours' if i == r.selected_index }}</span>
+      {% elif i == r.selected_index %}<span class="mark">Your answer</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="footnote"><sup>{{ loop.index }}</sup> {{ r.explanation }}</p>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}New quiz{% endblock %}
+{% block content %}
+<p class="kicker">Quiz Generator</p>
+<h1>Compose a new quiz</h1>
+<p class="lede">Paste your own notes for questions grounded in your course, or give only a topic for a general quiz.</p>
+
+<form class="stacked" method="post" data-loading="Writing your questions">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div>
+    <label for="topic">Topic</label>
+    <input type="text" id="topic" name="topic" value="{{ form.topic }}" maxlength="200" required
+           placeholder="e.g. Cellular respiration, The French Revolution, Big-O notation">
+  </div>
+  <div>
+    <label for="notes">Study material <span class="muted">(optional)</span></label>
+    <textarea id="notes" name="notes" maxlength="{{ max_chars }}"
+              placeholder="Paste lecture notes, a textbook excerpt or a summary. Questions will be drawn only from this text.">{{ form.notes }}</textarea>
+    <div class="charcount"><span id="count">{{ form.notes|length }}</span> / {{ "{:,}".format(max_chars) }} characters</div>
+  </div>
+  <div class="row-2">
+    <div>
+      <label for="difficulty">Difficulty</label>
+      <select id="difficulty" name="difficulty">
+        {% for d, label in [('introductory','Introductory — recall'),('intermediate','Intermediate — application'),('advanced','Advanced — analysis')] %}
+        <option value="{{ d }}" {{ 'selected' if form.difficulty == d }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="count-input">Number of questions</label>
+      <input type="number" id="count-input" name="count" min="3" max="15" value="{{ form.count }}">
+      <span class="hint">Between 3 and 15.</span>
+    </div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Generate quiz</button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  var ta = document.getElementById("notes"), c = document.getElementById("count");
+  ta.addEventListener("input", function () { c.textContent = ta.value.length; });
+</script>
+{% endblock %}

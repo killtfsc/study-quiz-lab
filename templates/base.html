@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Study Quiz Lab{% endblock %} &middot; Study Quiz Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="{{ url_for('index') }}">Study Quiz Lab
+        <small>An AI-assisted companion for deliberate practice</small></a>
+      <nav class="nav" aria-label="Main">
+        {% if g.user %}
+          <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+          <a href="{{ url_for('new_quiz') }}" class="{{ 'active' if request.endpoint == 'new_quiz' }}">New Quiz</a>
+          <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' }}">Archive</a>
+          <span class="who">{{ g.user.username }}</span>
+          <form class="inline" method="post" action="{{ url_for('signout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="linklike nav-btn" type="submit">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('signin') }}" class="{{ 'active' if request.endpoint == 'signin' }}">Sign in</a>
+          <a href="{{ url_for('signup') }}" class="{{ 'active' if request.endpoint == 'signup' }}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="{% block main_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes" role="status">
+          {% for category, message in messages %}<li class="{{ category }}">{{ message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="colophon">
+    <span>Study Quiz Lab &mdash; questions generated with Google Gemini. AI output may contain errors; verify against your course material.</span>
+    <span>&copy; 2026</span>
+  </footer>
+
+  <div class="loading-overlay" id="loading" aria-live="polite">
+    <div>
+      <p id="loading-text">Consulting the model<span class="dots"></span></p>
+      <div class="meta">This usually takes 5&ndash;20 seconds.</div>
+    </div>
+  </div>
+  <script>
+    // Show a loading overlay for forms that call the AI, and prevent double submits.
+    document.querySelectorAll("form[data-loading]").forEach(function (f) {
+      f.addEventListener("submit", function () {
+        var o = document.getElementById("loading");
+        document.getElementById("loading-text").firstChild.nodeValue = f.dataset.loading;
+        o.classList.add("show");
+        f.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = true; });
+      });
+    });
+    window.addEventListener("pageshow", function () {
+      document.getElementById("loading").classList.remove("show");
+      document.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = false; });
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

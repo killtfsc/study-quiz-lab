@@ -39,7 +39,6 @@ USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,40}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-# ------------------------------------------------------------------ helpers
 @app.before_request
 def load_user_and_check_csrf():
     g.user = None
@@ -119,7 +118,6 @@ def concept_mastery(user_id):
     return rows
 
 
-# ------------------------------------------------------------------ public pages
 @app.route("/")
 def index():
     if g.user:
@@ -205,7 +203,6 @@ def healthz():
     return {"status": "ok"}
 
 
-# ------------------------------------------------------------------ main app
 @app.route("/dashboard")
 @login_required
 def dashboard():
@@ -394,7 +391,6 @@ def delete_quiz(quiz_id):
     return redirect(url_for("history"))
 
 
-# ------------------------------------------------------------------ errors
 @app.errorhandler(400)
 @app.errorhandler(404)
 @app.errorhandler(500)

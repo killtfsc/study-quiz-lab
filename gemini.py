@@ -12,7 +12,6 @@ import requests
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
-# If the primary model is unavailable (404) we try these in order.
 FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
 TIMEOUT_SECONDS = 60
 
@@ -21,7 +20,6 @@ class GeminiError(Exception):
     """An error whose message is safe to show to the user."""
 
 
-# ---------------------------------------------------------------- schemas
 QUIZ_SCHEMA = {
     "type": "OBJECT",
     "properties": {
@@ -65,7 +63,7 @@ NOTES_SCHEMA = {
 }
 
 
-# ---------------------------------------------------------------- low level
+
 def _call(prompt, schema, temperature=0.7):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -84,7 +82,7 @@ def _call(prompt, schema, temperature=0.7):
     models = [DEFAULT_MODEL] + [m for m in FALLBACK_MODELS if m != DEFAULT_MODEL]
     last_error = None
     for model in models:
-        # Try each model up to twice; 5xx errors (e.g. 503 "overloaded") are usually temporary.
+        # attempts to use each model atleast twice / prevents 503 errors
         for attempt in range(2):
             try:
                 resp = requests.post(API_URL.format(model=model), headers=headers,
@@ -105,7 +103,7 @@ def _call(prompt, schema, temperature=0.7):
             last_error = f"{model}: HTTP {resp.status_code}"
             print(f"[gemini] {last_error} - {resp.text[:300]}", flush=True)  # visible in server logs
             if resp.status_code >= 500 and attempt == 0:
-                time.sleep(2)  # brief pause, then retry the same model once
+                time.sleep(2)  # brief pause / then retry the same model once
                 continue
             break  # 404 (model unavailable), 429 (quota) or repeated 5xx -> next model
 
@@ -136,7 +134,6 @@ def _extract_json(data):
         raise GeminiError("The AI response could not be parsed. Please try again.")
 
 
-# ---------------------------------------------------------------- validation
 def _clean(s, limit):
     return str(s or "").strip()[:limit]
 
@@ -199,7 +196,7 @@ def validate_notes(data):
     return {"overview": _clean(data.get("overview"), 1500), "notes": notes}
 
 
-# ---------------------------------------------------------------- high level
+
 DIFFICULTY_GUIDE = {
     "introductory": "recall and basic understanding of definitions and key facts",
     "intermediate": "application of ideas to new examples and comparison of concepts",

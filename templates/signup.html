@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <p class="kicker">Registration</p>
+  <h1>Create an account</h1>
+  <p class="meta">Your quizzes and progress are private to your account.</p>
+  <form class="stacked" method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" value="{{ form.username }}" required
+             minlength="3" maxlength="40" autocomplete="username" autofocus>
+      <span class="hint">3&ndash;40 characters: letters, numbers, period, underscore or hyphen.</span>
+    </div>
+    <div>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{ form.email }}" required autocomplete="email">
+    </div>
+    <div class="row-2">
+      <div>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+        <span class="hint">At least 8 characters.</span>
+      </div>
+      <div>
+        <label for="confirm">Confirm password</label>
+        <input type="password" id="confirm" name="confirm" required minlength="8" autocomplete="new-password">
+      </div>
+    </div>
+    <div class="actions"><button class="btn" type="submit">Sign up</button></div>
+  </form>
+  <p class="alt">Already registered? <a href="{{ url_for('signin') }}">Sign in</a>.</p>
+</div>
+{% endblock %}
